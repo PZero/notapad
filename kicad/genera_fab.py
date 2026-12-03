@@ -16,7 +16,7 @@ PCB = os.path.join(HERE, "notapad_v0.1.kicad_pcb")
 FAB = os.path.join(HERE, "fab_out")
 TMP = os.path.join(FAB, "_tmp")
 # Cancella solo le cartelle che questo script rigenera: nextpcb/ e nextpcb_pannello52/ sono fatte da crea_scheda_51x51.py
-for _s in ("jlcpcb", "pcbway", "allpcb", "_tmp"):
+for _s in ("jlcpcb", "pcbway", "allpcb", "aivon", "_tmp"):
     shutil.rmtree(os.path.join(FAB, _s), ignore_errors=True)
 os.makedirs(TMP, exist_ok=True)
 
@@ -78,13 +78,21 @@ cpl.sort(key=lambda r: key(r[0]))
 VERIFICA = {"LED", "MIC", "NMOS2", "E73", "MICZ", "ACC", "NMOSD"}
 # 24/11: il simbolo del caricatore è quello dell'MCP73831 (stessa impronta), ma il pezzo è l'MCP73832
 MPN_FORZATO = {"CHG": "MCP73832T-2ACI/OT"}
-rows_jlc, rows_full = [], []
+rows_jlc, rows_full, rows_en = [], [], []
+# valori in inglese per la BOM di Aivon
+EN = {"anodo comune": "common anode", "doppio": "dual", "accelerometro 3 assi": "3-axis accelerometer",
+      "piazzola filo (retro)": "wire pad (bottom side)", "pin dorato": "gold pin"}
+def en(v):
+    for a, b in EN.items(): v = v.replace(a, b)
+    return v
 for fam, refs in sorted(groups.items(), key=lambda kv: key(sorted(kv[1], key=key)[0])):
     refs = sorted(refs, key=key)
     sym, fpn, lcsc, val = D.P[fam]
     if fam in D.HAND:
         rows_full.append([", ".join(refs), len(refs), "", "", val, fpn.replace("_", " "), "",
                           "DNP: non montare (montaggio a mano)"])
+        rows_en.append([", ".join(refs), len(refs), "", "", en(val), fpn.replace("_", " "), "",
+                        "DNP - do not populate (hand assembled)"])
         continue
     manu = re.sub(r"\(.*?\)", "", prop(sym, "Manufacturer")).strip()
     mpn = prop(sym, "MPN") or sym
@@ -95,6 +103,8 @@ for fam, refs in sorted(groups.items(), key=lambda kv: key(sorted(kv[1], key=key
     if fam in VERIFICA: note.append("verificare l'orientamento a vista")
     rows_jlc.append([val, ",".join(refs), fpn, lcsc])
     rows_full.append([", ".join(refs), len(refs), manu, mpn, val, fpn, lcsc, "; ".join(note)])
+    rows_en.append([", ".join(refs), len(refs), manu, mpn, en(val), fpn, lcsc,
+                    "please check polarity/orientation" if fam in VERIFICA else ""])
 
 LEGG = """notªpad v0.1 - file di produzione per {fab}
 {stato}
@@ -110,7 +120,7 @@ File
 {extra}"""
 EXTRA_ALT = """Rotazioni nel centroid: sono quelle di KiCad con le impronte LCSC/EasyEDA (orientamento JLC).
 Da verificare a vista nell'anteprima del produttore: LED D1-D3 (MHPA1010RGBDT, pin 1 = anodo),
-microfoni MK1/MK2 (MSM261DGT003, foro in alto, pin 1 = VDD), Q2 (SOT-363 doppio), U1 (modulo E73, antenna verso il bordo basso).
+microfono MK1 (MSM261DGT003, foro in alto, pin 1 = VDD), MK2 (VM3011 bottom-port, foro metallizzato nella scheda), Q2 (SOT-363 doppio), U1 (modulo E73, antenna verso il bordo basso).
 """
 for fab in ("jlcpcb", "pcbway", "allpcb"):
     d = os.path.join(FAB, fab); os.makedirs(d)
@@ -149,6 +159,60 @@ for fab in ("jlcpcb", "pcbway", "allpcb"):
     open(os.path.join(d, "LEGGIMI.md"), "w", encoding="utf-8").write(LEGG.format(
         fab=fab.upper(), stato=stato, strati=D.STRATI, sp=f"{D.SPESSORE:.1f}".replace(".", ","),
         w=f"{D.W:g}".replace(".", ","), h=f"{D.H:g}".replace(".", ","), zip=zname, extra=extra))
+
+# ---- Aivon: richiesta (mail 1/12) Gerber RS-274X + BOM + Pick-and-Place in un unico pacchetto ----
+d = os.path.join(FAB, "aivon"); os.makedirs(d)
+PKG = os.path.join(TMP, "aivon_pkg"); os.makedirs(PKG)
+shutil.copy(zsrc, os.path.join(PKG, zname))
+hdr = ["Item", "Designator", "Qty", "Manufacturer", "Manufacturer Part Number", "Value/Description", "Package", "LCSC Part # (reference)", "Notes"]
+rows = [[i + 1] + r for i, r in enumerate(rows_en)]
+with open(os.path.join(PKG, "notapad_v0.1_BOM.csv"), "w", newline="", encoding="utf-8-sig") as f:
+    w = csv.writer(f); w.writerow(hdr); w.writerows(rows)
+try:
+    import openpyxl
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = "BOM"; ws.append(hdr)
+    for r in rows: ws.append(r)
+    wb.save(os.path.join(PKG, "notapad_v0.1_BOM.xlsx"))
+except ImportError:
+    pass
+with open(os.path.join(PKG, "notapad_v0.1_PickAndPlace.csv"), "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f); w.writerow(["Designator", "Mid X (mm)", "Mid Y (mm)", "Layer", "Rotation (deg)"]); w.writerows(cpl)
+dnp = ", ".join(r[0] for r in rows_en if r[7].startswith("DNP"))
+README = f"""notapad v0.1 - PCB + PCBA quote package
+{"Design rule check: clean (0 errors, 0 unconnected)." if pulito else "DRAFT - DRC NOT CLEAN, DO NOT MANUFACTURE."}
+
+Board
+- {D.STRATI} layers (L1 signals, L2 solid GND, L3 signals/power, L4 signals/GND), finished thickness {D.SPESSORE:.1f} mm
+- Size {D.W:g} x {D.H:g} mm, green solder mask, white silkscreen
+- Surface finish: please quote both ENIG and lead-free HASL
+- Min track/space 0.10/0.10 mm, vias 0.25 mm drill / 0.45 mm pad, copper-to-edge 0.25 mm
+- Quantity: 5 PCBs, 5 assembled boards (PCBA)
+
+Assembly
+- Top side only. Parts marked DNP in the BOM are not to be populated: {dnp}
+- Several parts are LGA/QFN (nRF52840 module E73, accelerometer, MEMS microphones): X-ray inspection if available
+- MK2 (VM3011) is a bottom-port microphone over a plated acoustic hole: please keep the hole free of paste/flux
+
+Files
+- {zname}: Gerber RS-274X + Excellon drill (plated and non-plated separate)
+- notapad_v0.1_BOM.xlsx / .csv: BOM with manufacturer part numbers (LCSC codes for reference only)
+- notapad_v0.1_PickAndPlace.csv: centroid in mm, same origin as the Gerber files, top side only
+"""
+open(os.path.join(PKG, "README.txt"), "w", encoding="utf-8").write(README)
+pkg_name = f"notapad_v0.1_PCBA_package{tag}.zip"
+with zipfile.ZipFile(os.path.join(d, pkg_name), "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(os.listdir(PKG)):
+        z.write(os.path.join(PKG, f), f)
+for f in os.listdir(PKG):
+    shutil.copy(os.path.join(PKG, f), os.path.join(d, f))
+open(os.path.join(d, "LEGGIMI.md"), "w", encoding="utf-8").write(
+    f"""notªpad v0.1 - pacchetto per AIVON
+{"SCHEDA PRONTA: DRC pulito." if pulito else "ATTENZIONE: NON ORDINARE, DRC non pulito."}
+Aivon (mail del 1/12) chiede Gerber RS-274X, BOM e Pick-and-Place in un unico pacchetto, da mandare per mail alla referente.
+- Da allegare: {pkg_name} (contiene tutto, più README.txt in inglese con strati, spessore, finiture e DNP)
+- Gli stessi file sono qui anche sciolti, per controllo.
+- Rotazioni del Pick-and-Place: quelle di KiCad (impronte LCSC/EasyEDA), da verificare nell'anteprima del produttore.
+""")
 shutil.rmtree(TMP)
 
 # riepiloghi in ../jlc/

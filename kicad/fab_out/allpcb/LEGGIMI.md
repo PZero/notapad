@@ -11,4 +11,4 @@ File
 - BOM e posizionamento: coordinate in mm, le stesse dei Gerber (origine del file KiCad), solo lato Top
 Rotazioni nel centroid: sono quelle di KiCad con le impronte LCSC/EasyEDA (orientamento JLC).
 Da verificare a vista nell'anteprima del produttore: LED D1-D3 (MHPA1010RGBDT, pin 1 = anodo),
-microfoni MK1/MK2 (MSM261DGT003, foro in alto, pin 1 = VDD), Q2 (SOT-363 doppio), U1 (modulo E73, antenna verso il bordo basso).
+microfono MK1 (MSM261DGT003, foro in alto, pin 1 = VDD), MK2 (VM3011 bottom-port, foro metallizzato nella scheda), Q2 (SOT-363 doppio), U1 (modulo E73, antenna verso il bordo basso).
