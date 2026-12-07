@@ -9,9 +9,9 @@ Board
 - Quantity: 5 PCBs, 5 assembled boards (PCBA)
 
 Assembly
-- Top side only. Parts marked DNP in the BOM are not to be populated: BT1N, BT1P, BZN, BZP, M1N, M1P, TPA, TPB, J1, J2, J3, J4
+- Top side only. Parts marked DNP in the BOM are not to be populated: BT1N, BT1P, BZN, BZP, M1N, M1P, TPA, TPB, J1, J2, J3, J4, MK2
 - Several parts are LGA/QFN (nRF52840 module E73, accelerometer, MEMS microphones): X-ray inspection if available
-- MK2 (VM3011) is a bottom-port microphone over a plated acoustic hole: please keep the hole free of paste/flux
+- MK2 (VM3011 microphone, discontinued) is NOT fitted: leave its pads and the plated acoustic hole empty
 
 Files
 - notapad_v0.1_gerber_4strati.zip: Gerber RS-274X + Excellon drill (plated and non-plated separate)

@@ -1,5 +1,15 @@
 # Changelog
 
+## 07/12/2026 (OSHWLab publication, MK2 not fitted, export refresh)
+- electronics: MK2 (Vesper VM3011 wake-up microphone) is out of production and is not fitted in v0.1 (DNP); wake-up hardware moves to v0.2. Gerber, BOM and placement files regenerated without MK2; `jlc/notapad_v0.1_BOM_JLC.csv` updated.
+- electronics: all components of the v0.1 BOM are in stock at JLCPCB, E73 included.
+- electronics: KiCad project imported into EasyEDA Pro and published on OSHWLab (CERN-OHL-S-2.0) as a first step towards EasyEDA Spark 2026; its Gerber files match the KiCad export, except one solder paste pad around the MK2 hole.
+- kicad: `notapad_def.py` lists not-fitted parts (`NON_MONTATI`); `genera_fab.py` excludes them from BOM and placement and marks them DNP; `genera_montaggio.py` draws them dashed in the assembly drawing.
+- docs: new assembly drawing of the top side (`kicad/fab_out/aivon/notapad_v0.1_assembly_top.pdf`) and its data dump.
+- docs: `docs/STATO.md`, `docs/DECISIONI.md`, `docs/DOMANDE-APERTE.md`, `docs/pinout_v0.1.md` and `CLAUDE.md` updated; project page and README show one microphone in v0.1 and the updated progress and history.
+- repo: thanks to Nordic Semiconductor for the development kits, in README and project page.
+- repo: social drafts updated (editorial plan, profile texts, second reel text).
+
 ## 25/11/2026 (evening: subtitle, outreach and social schedule)
 - docs: README and project page subtitle is now "open wearable voice recorder with an open data layer"; the AI is presented as a tool chosen by the user.
 - docs: sample requests sent to component makers; no answers yet, nothing agreed.

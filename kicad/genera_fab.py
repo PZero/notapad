@@ -70,7 +70,7 @@ groups, cpl = {}, []
 for ref, (fam, pads, _) in D.C.items():
     sym, fpn, lcsc, val = D.P[fam]
     groups.setdefault(fam, []).append(ref)
-    if fam not in D.HAND:
+    if fam not in D.HAND and ref not in D.NON_MONTATI:
         p = pos[ref]
         cpl.append([ref, f'{float(p["PosX"]):.4f}', f'{float(p["PosY"]):.4f}', "Top", f'{float(p["Rot"]) % 360:g}'])
 cpl.sort(key=lambda r: key(r[0]))
@@ -94,6 +94,16 @@ for fam, refs in sorted(groups.items(), key=lambda kv: key(sorted(kv[1], key=key
         rows_en.append([", ".join(refs), len(refs), "", "", en(val), fpn.replace("_", " "), "",
                         "DNP - do not populate (hand assembled)"])
         continue
+    # pezzi SMT non montati (D.NON_MONTATI): riga DNP a parte, fuori dalla BOM JLC
+    dnp_refs = [r for r in refs if r in D.NON_MONTATI]
+    if dnp_refs:
+        rows_full.append([", ".join(dnp_refs), len(dnp_refs), "", "", val, fpn, "",
+                          "DNP: non montare (piazzole e foro lasciati liberi)"])
+        rows_en.append([", ".join(dnp_refs), len(dnp_refs), "", "", en(val), fpn, "",
+                        "DNP - do not populate (leave pads and hole empty)"])
+        refs = [r for r in refs if r not in D.NON_MONTATI]
+        if not refs:
+            continue
     manu = re.sub(r"\(.*?\)", "", prop(sym, "Manufacturer")).strip()
     mpn = prop(sym, "MPN") or sym
     # simbolo di libreria riusato per un componente diverso con la stessa impronta: vale il codice scelto
@@ -112,7 +122,7 @@ Opzioni d'ordine
 - Strati: {strati} (F.Cu segnali · In1 GND continuo · In2 segnali+alimentazioni · B.Cu segnali+GND) · spessore {sp} mm
 - Dimensioni: {w} x {h} mm  ·  quantità: 5 PCB, 2 montate
 - Finitura: HASL senza piombo (se disponibile)  ·  solder mask verde  ·  serigrafia bianca
-- Assemblaggio: solo lato superiore (top). J1-J4, BT1P/BT1N, M1P/M1N, TPA/TPB NON vanno montati (DNP: montaggio a mano)
+- Assemblaggio: solo lato superiore (top). J1-J4, BT1P/BT1N, M1P/M1N, TPA/TPB NON vanno montati (DNP: montaggio a mano); MK2 (VM3011, fuori produzione) NON montato
 - Pista/spazio 0,10/0,10 mm (minimo JLC 4 strati 0,09) · via 0,25/0,45 mm foro/diametro (senza sovrapprezzo: JLC addebita i fori 0,2-0,25 solo con diametro < 0,45) · rame-bordo 0,25 mm (minimo JLC 0,2)
 File
 - {zip}: Gerber RS-274X + drill Excellon (PTH e NPTH separati)
@@ -120,7 +130,7 @@ File
 {extra}"""
 EXTRA_ALT = """Rotazioni nel centroid: sono quelle di KiCad con le impronte LCSC/EasyEDA (orientamento JLC).
 Da verificare a vista nell'anteprima del produttore: LED D1-D3 (MHPA1010RGBDT, pin 1 = anodo),
-microfono MK1 (MSM261DGT003, foro in alto, pin 1 = VDD), MK2 (VM3011 bottom-port, foro metallizzato nella scheda), Q2 (SOT-363 doppio), U1 (modulo E73, antenna verso il bordo basso).
+microfono MK1 (MSM261DGT003, foro in alto, pin 1 = VDD), Q2 (SOT-363 doppio), U1 (modulo E73, antenna verso il bordo basso).
 """
 for fab in ("jlcpcb", "pcbway", "allpcb"):
     d = os.path.join(FAB, fab); os.makedirs(d)
@@ -191,7 +201,7 @@ Board
 Assembly
 - Top side only. Parts marked DNP in the BOM are not to be populated: {dnp}
 - Several parts are LGA/QFN (nRF52840 module E73, accelerometer, MEMS microphones): X-ray inspection if available
-- MK2 (VM3011) is a bottom-port microphone over a plated acoustic hole: please keep the hole free of paste/flux
+- MK2 (VM3011 microphone, discontinued) is NOT fitted: leave its pads and the plated acoustic hole empty
 
 Files
 - {zname}: Gerber RS-274X + Excellon drill (plated and non-plated separate)

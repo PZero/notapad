@@ -20,7 +20,8 @@ for r in bom2:
         b2ref[ref.strip()] = r
 cref = {r["Designator"]: r for r in cpl}
 hand = {ref for ref, (fam, _, _) in D.C.items() if fam in D.HAND}
-smt = set(D.C) - hand
+dnp = set(getattr(D, "NON_MONTATI", ()))   # 7/12: MK2 (VM3011 fuori produzione) sulla scheda ma non montato
+smt = set(D.C) - hand - dnp
 if set(bref) != smt:
     P.append(f"BOM refs diversi: mancanti {sorted(smt - set(bref))} in piu {sorted(set(bref) - smt)}")
 if set(cref) != smt:

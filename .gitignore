@@ -64,3 +64,6 @@ docs/finanziamenti/
 social/post/**/*.mp4
 
 docs/sponsor_*.md
+
+# Statistiche social locali (dati di account e browser: non nel repository)
+social/statistiche.md

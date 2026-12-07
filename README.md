@@ -55,7 +55,7 @@ Design goals:
 | Attachment | steel ring cast in with a bushing, so it cannot come off |
 | Controls | touch sensors on **both** sides (metal strips as electrodes); a touch counts only when both are active (the "squeeze" gesture), to avoid accidental triggers from the chest |
 | Signalling | 3 RGB LEDs behind a 10 mm front slit, vibration motor |
-| Audio | 2 PDM microphones: one on the front face, one on the top face next to the ring (via a small channel) |
+| Audio | v0.1: 1 PDM microphone on the front face. A footprint for a second one on the top face (acoustic wake-on-sound) is on the board but not fitted; the hardware wake-up is planned for v0.2 |
 | Contacts | 4 exposed gold contacts on the back: 5V, GND (charging), SWDIO, SWCLK (firmware over cable in v0.1, later also OTA over BLE). They are also a deliberate aesthetic feature. Pogo pins live in the dock, not on the monolith |
 
 | Back | Side | Finish options |
@@ -65,7 +65,7 @@ Design goals:
 ## Architecture
 ```mermaid
 flowchart LR
-  MIC[2 PDM microphones] --> NRF[nRF52840<br/>LC3 2x24 kbit/s]
+  MIC[PDM microphone] --> NRF[nRF52840<br/>LC3 2x24 kbit/s]
   TOUCH[Touch sensors A+B] --> NRF
   NRF --> NAND[(256 MB NAND)]
   NRF --> OUT[3 RGB LEDs + vibration]
@@ -94,13 +94,13 @@ flowchart LR
 
 ## Electronics v0.1
 - **Module:** Ebyte E73-2G4M08S1C (nRF52840), wire antenna at the board edge with keep-out.
-- **Storage:** W25N02KV QSPI NAND, 256 MB (about 10 to 11 h of stereo LC3 audio).
-- **Microphones:** the front one is an MSM261DGT006 (top-port PDM). On 25 Nov it replaced the MSM261DGT003 with the updated version indicated by its manufacturer; footprint and pinout still to be confirmed against the datasheet. Since 24 Nov the top one is a Vesper VM3011, a PDM microphone with acoustic wake-up: it listens with the clock stopped at about 10 uA (datasheet figure, preliminary) and wakes the processor when sound passes a self-adapting threshold. Stereo on a single data line.
+- **Storage:** W25N02KV QSPI NAND, 256 MB (roughly 20 h of mono LC3 audio at the planned bitrate, an estimate).
+- **Microphones:** the front one is an MSM261DGT003 (top-port PDM). Its manufacturer indicates the MSM261DGT006 as the updated version, with the same footprint and pinout (confirmed on 25 Nov). The DGT006 has no assembly-service part number, so the bill of materials keeps the MSM261DGT003 for assembly; the DGT006 is a drop-in for hand-mounted samples. The board also carries the footprint of a second microphone, the Vesper VM3011 (PDM with acoustic wake-up), but since 7 Dec it is **not fitted** in v0.1: the part is discontinued, so it is out of the bill of materials and placement file (copper and Gerber files unchanged). v0.1 records mono with the front microphone and standby uses a threshold in the firmware; hardware wake-up moves to v0.2 (candidate TDK T5848, which needs 1.8 V).
 - **Motion and sound emitter (24 Nov):** a 3-axis accelerometer (LIS2DH12, I2C) and a 4 x 4 mm magnetic buzzer on the back, driven by the second half of a dual MOSFET shared with the vibration motor. The joint Apple/Google specification against unwanted tracking (DULT) asks for a sound emitter (at least 60 phon at 25 cm) and recommends a motion sensor. **This is hardware preparation only, not compatibility:** Google requires registration and certification, and Apple requires its MFi programme, whose specifications are not public.
 - **Power:** ~110 mAh LiPo (381620 candidate) with protection circuit, MCP73832 charger at 50 mA, 3.3 V LDO, and a P-MOSFET latch that disconnects everything when the battery reaches 3.50 V (idle draw below ~5 uA). The 5V contact re-arms the latch, goes directly to the nRF52840 VBUS pin (internal detection; the charger status read was dropped to free pins) and resets the MCU ("reset by putting it on charge"). A watchdog is always on.
-- **Board:** 16.5 x 38 mm, 4 layers, 1.0 mm, ENIG or lead-free HASL (to be fixed at order), components on the top side only. Stackup: F.Cu signals, In1 continuous GND, In2 signals and power, B.Cu signals and GND; antenna keep-out on all layers. Zones: A (0-7 mm: pins, top microphone, charger, latch), B (7-20 mm: LEDs, touch ICs, LDO, passives), C (20-38 mm: E73 module and antenna). The motor and battery sit under the board.
+- **Board:** 16.5 x 38 mm, 4 layers, 1.0 mm, ENIG or lead-free HASL (to be fixed at order), components on the top side only. Stackup: F.Cu signals, In1 continuous GND, In2 signals and power, B.Cu signals and GND; antenna keep-out on all layers. Zones: A (0-7 mm: pins, top microphone footprint (not fitted), charger, latch), B (7-20 mm: LEDs, touch ICs, LDO, passives), C (20-38 mm: E73 module and antenna). The motor and battery sit under the board.
 - **Battery:** the 502025, 602030, 401020, 401230 and 402020 cells were ruled out (too wide, too long or too small). The candidate is the 381620 (3.8 x 16 x 20 mm, about 110 mAh, estimate from listings), with protection still to be confirmed; the 501520 does not fit the 9 mm monolith.
-- **Estimated consumption:** about 4.6 mA average while recording, so about 20 h on the 110 mAh cell (estimate from datasheets, little margin without the DC-DC converter; to be measured). Memory, not battery, sets the limit for continuous recording: about 11 to 12 h of stereo audio in 256 MB, stretched by recording only when there is sound and by syncing during the day.
+- **Estimated consumption:** about 24 to 28 h of continuous mono recording on the 110 mAh cell, about 3 days of typical use (about 5 with hardware wake-up); estimates from datasheets, little margin without the DC-DC converter, to be measured with the Power Profiler Kit II. Memory is about 20 h of mono audio, stretched by recording only when there is sound and by syncing during the day.
 
 ### What changed during design review (21 Nov 2026)
 - **Pinout redone.** The E73 does not expose P0.11, P0.14, P0.16, P0.19, P0.21, P0.23, P0.25, P0.27 and P1.01, which the first pinout used. The new assignment is in [`docs/pinout_v0.1.md`](docs/pinout_v0.1.md); the 32 kHz crystal is dropped (firmware uses the internal LFRC).
@@ -112,9 +112,14 @@ flowchart LR
 - **Parts review.** E73 variant with only an external-antenna socket rejected; the 256 MB NAND confirmed after comparing alternatives; microphones rotated by 180 degrees in the placement file (checked in the assembler's preview). An alternative manufacturing variant was prepared and dropped for v0 (no microphone stock, higher quote).
 - **Charger stays on the monolith** (not in the dock): unpowered contacts outside the dock, CHRG signal available, full 4.2 V charge.
 
+### Update, 7 Dec 2026
+- **EasyEDA Pro and OSHWLab:** the project was imported into EasyEDA Pro (supplier part numbers assigned, hand-fitted parts kept out of the bill of materials, DRC 0). The Gerber files exported from it match the KiCad ones (pads, solder mask, 135 holes) except for one paste disc around the top microphone hole. The board is published on OSHWLab under CERN-OHL-S-2.0, the first step towards the EasyEDA Spark 2026 programme (prototype materials and prizes). Registration is not done: the team decides, deadline 31 Dec.
+- **One microphone in v0.1:** the VM3011 (MK2) is discontinued, so it is not fitted (DNP): removed from the bill of materials and placement file, verification suite rerun. This supersedes the "two microphones" and wake-on-sound statements in the updates below. Estimates: 24 to 28 h of continuous mono recording, about 3 days of typical use (about 5 with hardware wake-up).
+- **Stock and kits:** all parts to be assembled, including the E73 module, are in stock at the assembly service. Nordic development kits and the Power Profiler Kit II have arrived. An [assembly drawing](kicad/fab_out/aivon/notapad_v0.1_assembly_top.pdf) for manufacturers was added.
+
 ### Update, 25 Nov 2026
 - **Software architecture defined** (server, MCP server, preset agent template, desktop and mobile app): see [How it works (planned)](#how-it-works-planned). A plan, not built.
-- **Front microphone:** MK1 changes from the MSM261DGT003 to the MSM261DGT006, the updated version indicated by its manufacturer, who confirmed the same footprint, pinout and sound hole (the board does not change) and recommends a 0.8 to 1.0 mm hole in the resin plus a gasket. The bill of materials and KiCad files are not updated to the DGT006 yet.
+- **Front microphone:** MK1 changes from the MSM261DGT003 to the MSM261DGT006, the updated version indicated by its manufacturer, who confirmed the same footprint, pinout and sound hole (the board does not change) and recommends a 0.8 to 1.0 mm hole in the resin plus a gasket. The DGT006 has no assembly-service part number, so the bill of materials keeps the MSM261DGT003 for assembly; the DGT006 is a drop-in for hand-mounted samples.
 - **Project identity:** public contact notapad.team@gmail.com, the name @notapadlabs on Instagram, YouTube and TikTok, NªP monogram as logo. First post ("Meet notªpad") published; posts 3 to 7 scheduled until 5 Dec (4 to 5 a week at launch, then 2). Nordic Semiconductor registered the project with its technical support.
 - **One fundraising goal:** 3 to 5 prototypes (about €300), individuals and companies adding up; see [Support the project](#support-the-project).
 - **Board still unfrozen.** The v0.1 board of 24 Nov stays unfrozen. The VM3011 microphone may no longer be obtainable, so an alternative wake-on-sound microphone will be evaluated.
@@ -207,9 +212,11 @@ Eight phone wallpapers, all approved. The clock area is kept clear and a discree
 
 ## Status and roadmap
 **Done**
+- Open hardware and tooling (7 Dec): project imported into EasyEDA Pro (DRC 0, exported Gerber files match the KiCad ones), board published on OSHWLab (CERN-OHL-S-2.0); all parts to be assembled are in stock at the assembly service; Nordic development kits and Power Profiler Kit II received; assembly drawing added.
+- v0.1 simplified to one microphone (7 Dec): the VM3011 is discontinued and not fitted; footprint kept, out of BOM and placement, Gerber unchanged, verification rerun. Estimates: 24 to 28 h of continuous mono recording, about 3 days of typical use. Hardware wake-on-sound moves to v0.2.
 - Software architecture defined (25 Nov): app (desktop and mobile), notªpad server with MCP server, the user's own AI with a preset agent template, interactive artifact; a plan, not built. Front microphone moved to the MSM261DGT006 (its manufacturer confirmed the same footprint, pinout and hole; BOM and KiCad files not updated yet).
 - Project identity and social channels (25 Nov): public contact, @notapadlabs on Instagram, YouTube and TikTok, logo; first post published, posts 3 to 7 scheduled until 5 Dec; single fundraising goal of 3 to 5 prototypes.
-- Board v0.1 regenerated (24 Nov) with wake-on-sound microphone, accelerometer and buzzer, prepared in hardware for item-finding networks (no compatibility claimed); ERC 0, DRC 0, 130 vias; verification suite rerun (71 tests); not frozen. Sponsor search ongoing, nothing agreed; consumption and memory figures corrected (estimates); test firmware 0.2.0 and app 0.10.0 published.
+- Board v0.1 regenerated (24 Nov) with a second-microphone footprint (wake-on-sound, not fitted since 7 Dec), accelerometer and buzzer, prepared in hardware for item-finding networks (no compatibility claimed); ERC 0, DRC 0, 130 vias; verification suite rerun (71 tests); not frozen. Sponsor search ongoing, nothing agreed; consumption and memory figures corrected (estimates); test firmware 0.2.0 and app 0.10.0 published.
 - Test bench, 23 Nov: app 0.10.0 with full-precision Whisper decoder (large-v3-turbo on a PC with WebGPU), pause-aligned windows, on-request transcription and offline model folder; test firmware 0.2.0 that records only on sound (compiled and uploaded, not yet tried with real sounds). Quality gains are by observation, not measured.
 - Test bench features (22 Nov): word-timed Whisper with speech detection, speaker labels ("Me", "Speaker 1..."), double and single tap gestures, first voice-command tests. First tests only; not measured.
 - Test firmware run on a real XIAO nRF52840 Sense (22 Nov): Bluetooth connection, recording and audio download to the app work (16 kHz ADPCM, 4-minute flash ring).
@@ -227,7 +234,8 @@ Eight phone wallpapers, all approved. The clock area is kept clear and a discree
 **In progress**
 - Testing the bench with real speech: new transcription quality, the sound threshold of firmware 0.2.0, time per hour of audio, automatic sync at 80%, audio quality, download speed, battery, speaker recognition and command errors.
 - Android: same app as a PWA on a phone, which needs the page published over https (not done yet).
-- Board review before freezing the production files (a few weeks): buzzer volume and outlet, acoustic channel and sourcing of the VM3011, item-finding networks (Google Find Hub target, Apple to be evaluated; nothing registered or certified).
+- Team decision on EasyEDA Spark 2026 (registration by 31 Dec, not done; if yes, prototypes are ordered through the programme). Buzzer outlet and front-microphone hole still to be sized; item-finding networks: Google Find Hub target, Apple to be evaluated; nothing registered or certified.
+- Consumption measurements with the Power Profiler Kit II; demo video with real footage for the contests (24 and 31 Jan 2027).
 - Sponsor search ongoing; nothing is agreed; the bill of materials may be adapted to the sponsor's stock.
 - Social posts: post 1 is out, posts 3 to 7 are ready and scheduled until 5 Dec, then two a week.
 - Sample and development-kit requests to component makers: waiting for replies. Two hardware design contests to enter (24 and 31 Jan 2027).
@@ -235,14 +243,15 @@ Eight phone wallpapers, all approved. The clock area is kept clear and a discree
 - Parts outside the assembly service: shopping list in `acquisti/` (381620 LiPo candidate, about 110 mAh, an estimate; target contacts and single pogo pins; 0820 coin vibration motor; small epoxy kit; optional SWD probe and magnetic pogo connector), estimated 40 to 60 EUR; whole v0 about 140 to 170 EUR (estimates).
 
 **Next**
-0. Try firmware 0.2.0 and app 0.10.0 with real speech, tune the sound threshold, compare the small and turbo models; measure the test bench (speed, command errors) and design how transcription, speaker recognition and commands move into the MCP server.
-1. Read the buzzer datasheet and place its outlet; check where the VM3011 can be bought (or evaluate an alternative wake-on-sound microphone); freeze Gerber, bill of materials and placement; then order once the manufacturer is decided.
-2. Update the BOM and KiCad files to the MSM261DGT006 (same footprint, confirmed) and size the resin hole; enter the two design contests (project page, demo video and bench photos after 28 Nov); build the notªpad server with its MCP tools and the agent template; then the app for desktop and mobile (Android first as a PWA).
-3. Buy the parts outside the assembly service (381620 battery with protection, 2.0 x 4.0 mm target contacts, motors, resin) once the manufacturer is decided; design the two SLA half-shells at 9 mm (acoustic channel for the top microphone, buzzer outlet, sealed microphone ports, ring bushing).
-4. Bring-up when the boards arrive: power rails, SWD, LEDs, microphones, NAND and touch.
-5. Build the charging base.
+1. Decide on Spark and, if yes, register and order prototypes through it; measure consumption; film the demo and enter the two contests.
+2. Try firmware 0.2.0 and app 0.10.0 with real speech, tune the sound threshold, measure the test bench and design how transcription, speaker recognition and commands move into the MCP server.
+3. Freeze Gerber, bill of materials and placement; buy the parts outside the assembly service (381620 battery with protection, 2.0 x 4.0 mm target contacts, motors, resin); design the two SLA half-shells at 9 mm (front-microphone port, buzzer outlet, ring bushing).
+4. Bring-up when the boards arrive: power rails, SWD, LEDs, microphone, NAND and touch; then the charging base.
+5. v0.2: hardware wake-on-sound microphone (candidate TDK T5848, 1.8 V). Then the notªpad server with its MCP tools and the app (Android first as a PWA).
 
-**On hold by choice (restart after the board)**
+**On hold by choice**
+- Orders, until funding arrives.
+- Google Find Hub and Apple Find My registration (board prepared in hardware only).
 - Final firmware for the v0.1 board (Zephyr is the option): LC3, NAND, BLE sync. The test firmware on the XIAO is separate.
 - Order of the E73 module: nothing confirmed; depends on the manufacturer.
 - Registration for Google Find Hub and Apple Find My (needs MFi): the board is only prepared in hardware.
@@ -251,21 +260,27 @@ Eight phone wallpapers, all approved. The clock area is kept clear and a discree
 Working notes (in Italian): [`docs/STATO.md`](docs/STATO.md), [`docs/DECISIONI.md`](docs/DECISIONI.md), [`docs/DOMANDE-APERTE.md`](docs/DOMANDE-APERTE.md).
 
 ## Support the project
-**One goal: the first 3 to 5 working prototypes** (about €300: 4-layer boards assembled by a PCBA service, hand-soldered parts such as the wake-on-sound microphone, the LiPo cell and the buzzer, and the SLA resin shells). It is the step needed before the software phase (firmware, app and the open MCP server). Every euro is reported in this repository.
+**One goal: the first 3 to 5 working prototypes** (about €300: 4-layer boards assembled by a PCBA service, hand-soldered parts such as the LiPo cell and the buzzer, and the SLA resin shells). It is the step needed before the software phase (firmware, app and the open MCP server). Every euro is reported in this repository.
 
 There are two ways to reach it, and they add up:
 - **Individuals:** a coffee or more on [Ko-fi](https://ko-fi.com/notapad), or the repository's Sponsor button (GitHub Sponsors is awaiting approval).
 - **Companies** (PCB makers, component vendors): sponsoring boards, assembly or parts. Sponsors get logo and "Sponsored by" credit on this README and on the presentation page, a public build diary with photos, and credit in our posts and videos. Status: search ongoing, nothing agreed. Contact: [issue #1](https://github.com/PZero/notapad/issues/1) or notapad.team@gmail.com.
 
+### Thanks
+<!-- Nordic logo: add only after Nordic's written OK, using the official file they send:
+<a href="https://www.nordicsemi.com/"><img src="docs/loghi/nordic.svg" alt="Nordic Semiconductor" height="40"></a>
+-->
+Thanks to **[Nordic Semiconductor](https://www.nordicsemi.com/)** for supporting notªpad with development kits (nRF52840 DK, nRF54L15 DK and Power Profiler Kit II), which we use to measure real power consumption and compare the two chip families.
+
 **Follow the build:** [Instagram @notapadlabs](https://www.instagram.com/notapadlabs/) · [YouTube @notapadlabs](https://www.youtube.com/@notapadlabs) · [TikTok @notapadlabs](https://www.tiktok.com/@notapadlabs). Every milestone (boards ordered, first power-on, first casting, first transcribed recording) goes there first.
 
 ## Project history
 Latest milestones (full timeline on the [presentation page](https://pzero.github.io/notapad/#history)):
-1. 25 Nov: social channels live (@notapadlabs; first post out, posts 3 to 7 scheduled to 5 Dec), subtitle "open data layer", sample requests sent, two design contests chosen; support simplified to one goal (3 to 5 prototypes, about €300); front microphone changed to the MSM261DGT006, same footprint confirmed by its manufacturer; software architecture defined (planned) with two new animated scenes on the page; Ko-fi donations opened; sponsor search ongoing, nothing agreed.
-2. 24 Nov: board v0.1 regenerated with a wake-on-sound microphone, accelerometer and buzzer (hardware prepared for item-finding networks, no compatibility claimed); verification suite rerun on it (71 tests); [test firmware 0.2.0 and app 0.10.0 published](https://github.com/PZero/notapad/commit/7bef9ee); sponsor search ongoing, nothing agreed.
-3. 23 Nov: more accurate transcription (full-precision decoder, pause-aligned windows, large-v3-turbo on a PC with WebGPU), transcription on request, offline model folder, and test firmware 0.2.0 that records only on sound (not yet tried with real sounds).
-4. 22 Nov (evening): test bench shown as one animated scene on the page (replacing six progress cards); defined as an exploration phase; word-timed Whisper with speech detection, speaker recognition, tap gestures and first voice-command tests.
-5. 22 Nov: test firmware run on a real XIAO nRF52840 Sense (connection, recording and download work); the app now transcribes by itself with Whisper in the browser; all eight wallpapers approved and published.
+1. 7 Dec: project imported into EasyEDA Pro and published on OSHWLab; v0.1 now records with one microphone (the wake-on-sound part is discontinued, planned for v0.2); all parts in stock; Nordic kits received; Spark decision pending.
+2. 3 Dec: quote package for an assembly service prepared ([commit](https://github.com/PZero/notapad/commit/0f18c8f)).
+3. 25 Nov: social channels live (@notapadlabs; first post out, posts 3 to 7 scheduled to 5 Dec), subtitle "open data layer", sample requests sent, two design contests chosen; support simplified to one goal (3 to 5 prototypes, about €300); front microphone changed to the MSM261DGT006, same footprint confirmed by its manufacturer; software architecture defined (planned) with two new animated scenes on the page; Ko-fi donations opened; sponsor search ongoing, nothing agreed.
+4. 24 Nov: board v0.1 regenerated with a wake-on-sound microphone, accelerometer and buzzer (hardware prepared for item-finding networks, no compatibility claimed); verification suite rerun on it (71 tests); [test firmware 0.2.0 and app 0.10.0 published](https://github.com/PZero/notapad/commit/7bef9ee); sponsor search ongoing, nothing agreed.
+5. 23 Nov: more accurate transcription (full-precision decoder, pause-aligned windows, large-v3-turbo on a PC with WebGPU), transcription on request, offline model folder, and test firmware 0.2.0 that records only on sound (not yet tried with real sounds).
 
 ## Repository layout
 | Path | Contents |

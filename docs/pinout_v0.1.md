@@ -17,7 +17,7 @@ Il pinout originale del CLAUDE.md usava proprio quei pin, quindi è stato rifatt
 | QSPI_CS | P0.12 | 20 | |
 | PDM_CLK | P0.26 | 12 | |
 | PDM_DATA | P0.06 | 14 | MK1 L/R=GND, MK2 L/R=3V3 (stereo su un filo) |
-| MIC_WAKE (DOUT del VM3011, MK2) | P0.03 | 3 | alto = suono sopra soglia in ZPL; si riarma con un breve clock PDM o con DOUT_CLEAR via I2C |
+| MIC_WAKE (DOUT del VM3011, MK2) | P0.03 | 3 | **7/12: MK2 non montato (VM3011 fuori produzione), pin scollegato: pull-down interno nel firmware.** Con il VM3011: alto = suono sopra soglia in ZPL; si riarma con un breve clock PDM o con DOUT_CLEAR via I2C |
 | I2C_SDA | P0.07 | 22 | pull-up interno del nRF (~13 kΩ), 100 kHz; LIS2DH12 0x18, VM3011 0x61. Niente I2C mentre il PDM registra (click nell'audio) |
 | I2C_SCL | P0.28 | 4 | come sopra |
 | BUZ_G (cicalino, FET 2 di Q4 DMN2004DWK) | P1.13 | 6 | attivo alto, PWM ~4 kHz; cicalino magnetico 4×4 mm sul retro tra BZ+ (VSYS) e BZ− |
@@ -39,7 +39,8 @@ Il pinout originale del CLAUDE.md usava proprio quei pin, quindi è stato rifatt
 - Nessun quarzo a 32,768 kHz: `CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y`.
 - Batteria: avviso a 3,65 V, spegnimento a 3,50 V portando HOLD basso.
 - Watchdog sempre attivo. Su LATCH_ON c'è 1 µF + 1 MΩ: il latch regge circa 0,5 s durante un reset, quindi HOLD va rimesso alto entro ~300 ms dal boot.
-- Standby (24/11): PDM spento → il VM3011 entra in ZPL (~10 µA) e alza MIC_WAKE sul suono; il nRF dorme con il GPIO come sveglia, poi riaccende il clock PDM (audio valido dopo 0,2 ms). L'MSM261 (MK1) a clock fermo è spento.
+- Standby senza MK2 (7/12, v0.1 montata): MK1 resta acceso a clock basso e il firmware confronta il livello con una soglia; audio solo mono (canale sinistro). Il risveglio hardware torna nella v0.2.
+- Standby con il VM3011 (24/11, solo se montato a mano): PDM spento → il VM3011 entra in ZPL (~10 µA) e alza MIC_WAKE sul suono; il nRF dorme con il GPIO come sveglia, poi riaccende il clock PDM (audio valido dopo 0,2 ms). L'MSM261 (MK1) a clock fermo è spento.
 - Find Hub / Find My: LIS2DH12 letto via I2C ogni 10 s in stato "separato" (rotazione > 10° = movimento), cicalino ≥ 60 phon a 25 cm per "Play sound".
 - Pad E73 ancora liberi: 1 (P1.11), 2 (P1.10), 41 (P0.09/NFC1), 42 (P1.06), 43 (P0.10/NFC2) sono nel keepout dell'antenna; 25 (DCC), 29/31 (USB D−/D+) non sono GPIO.
 - Questo pinout può ancora cambiare durante lo sbroglio: nel firmware tenerlo in un unico overlay devicetree.

@@ -23,6 +23,8 @@ Account: Instagram, YouTube e TikTok **@notapadlabs**. Testi dei post in **ingle
 | gio 3/12 | 6 · Reel «It sleeps until you speak» | IG + YT Short + TikTok |
 | sab 5/12 | 7 · carosello «16.5 × 38 mm, four layers» | IG |
 
+**Recuperi (1/12):** il 3 è saltato il 27/11 (limite di utilizzo), il 4 e il 5 non sono usciti perché Chrome non era collegato. Nuovo calendario: 3 → mar 1/12 ore 18:41 (IG) · 6 → gio 3/12 · 7 → sab 5/12 · 4 → dom 6/12 (IG + YT Short + TikTok) · 5 → mer 9/12 (IG). Alle 18:30 Chrome deve essere aperto con l'estensione Claude in Chrome collegata.
+
 Ora 18:30 per tutti. Ogni giorno una Storia (anche solo la condivisione del post). Il post 3 è **evergreen**: si ripropone nei periodi senza novità.
 
 **La macchina:** una sessione di 2 ore ogni due settimane produce 2 Reel + 2 caroselli (Claude prepara testi, grafiche e scalette; voi girate le clip al banco). Si programma tutto in Meta Business Suite (gratis). Regola: meglio due post buoni a settimana per sei mesi che sette in una settimana e poi silenzio.

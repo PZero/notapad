@@ -170,6 +170,12 @@ add("BZN", "WPAD", {"1": "BUZ_N"}, (10.9, 10.1, 0), fisso=True)   # BZ-
 
 HAND = {"PIN", "WPAD"}
 
+# Pezzi SMT presenti sulla scheda ma NON montati (DNP), fuori da BOM e CPL; rame e Gerber invariati.
+# 7/12: VM3011 fuori produzione (Digi-Key "obsoleto", JLC/LCSC 0 pezzi). Senza MK2: MK1 registra da solo,
+# lo standby usa la soglia nel firmware; MIC_WAKE (P0.03) resta scollegato (pull-down interno nel firmware).
+# Le piazzole e il foro restano liberi: si può saldare a mano un VM3011 se arrivano campioni. C9 resta montato.
+NON_MONTATI = {"MK2"}
+
 # Collegamenti GND brevi tracciati prima dello sbroglio (pad -> pad, lato superiore, 0,2 mm):
 # punti dove il piano non arriva e Freerouting non trova spazio.
 PREROUTE = [

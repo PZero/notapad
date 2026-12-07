@@ -18,7 +18,7 @@ Open source, built in public by two makers. Follow the build.
 ## YouTube Short
 **Titolo:** What if your ideas never got lost again? #shorts
 **Descrizione:**
-notªpad: an open-source wearable AI voice recorder. A tiny resin monolith that records your day and lets the AI you choose organise your notes through an open MCP server. No subscription, no locked-in cloud.
+notªpad: an open-source wearable voice recorder with an open data layer. A tiny resin monolith that records your day and lets the AI you choose organise your notes through an open MCP server. No subscription, no locked-in cloud.
 
 Project page: https://pzero.github.io/notapad/
 Source: https://github.com/PZero/notapad
