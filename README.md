@@ -113,7 +113,8 @@ flowchart LR
 - **Charger stays on the monolith** (not in the dock): unpowered contacts outside the dock, CHRG signal available, full 4.2 V charge.
 
 ### Update, 7 Dec 2026
-- **EasyEDA Pro and OSHWLab:** the project was imported into EasyEDA Pro (supplier part numbers assigned, hand-fitted parts kept out of the bill of materials, DRC 0). The Gerber files exported from it match the KiCad ones (pads, solder mask, 135 holes) except for one paste disc around the top microphone hole. The board is published on OSHWLab under CERN-OHL-S-2.0, the first step towards the EasyEDA Spark 2026 programme (prototype materials and prizes). Registration is not done: the team decides, deadline 31 Dec.
+- **EasyEDA Pro and OSHWLab:** the project was imported into EasyEDA Pro (supplier part numbers assigned, hand-fitted parts kept out of the bill of materials, DRC 0). The Gerber files exported from it match the KiCad ones (pads, solder mask, 135 holes) except for one paste disc around the top microphone hole. The board is published on OSHWLab under CERN-OHL-S-2.0, the first step towards the EasyEDA Spark 2026 programme (prototype materials and prizes). Registration for Spark was sent on 7 Dec; the OSHWLab listing is still under review ("Pending"), the licence stays CERN-OHL-S-2.0 (allowed by the programme's agreement), and the coupon step only unlocks after a published project is submitted, so no coupon has been requested and nothing has been spent.
+- **Demo video:** planned in two versions (longer for the contest entries, short for social media), to be uploaded once the boards arrive; until then only renders (a 3D board render from the design files was tried). The Nordic logo stays commented out until written permission; the thank-you stays.
 - **One microphone in v0.1:** the VM3011 (MK2) is discontinued, so it is not fitted (DNP): removed from the bill of materials and placement file, verification suite rerun. This supersedes the "two microphones" and wake-on-sound statements in the updates below. Estimates: 24 to 28 h of continuous mono recording, about 3 days of typical use (about 5 with hardware wake-up).
 - **Stock and kits:** all parts to be assembled, including the E73 module, are in stock at the assembly service. Nordic development kits and the Power Profiler Kit II have arrived. An [assembly drawing](kicad/fab_out/aivon/notapad_v0.1_assembly_top.pdf) for manufacturers was added.
 
@@ -212,6 +213,7 @@ Eight phone wallpapers, all approved. The clock area is kept clear and a discree
 
 ## Status and roadmap
 **Done**
+- EasyEDA Spark 2026 registration sent (7 Dec); coupons not requested yet (the step unlocks only after a published project is submitted); licence unchanged.
 - Open hardware and tooling (7 Dec): project imported into EasyEDA Pro (DRC 0, exported Gerber files match the KiCad ones), board published on OSHWLab (CERN-OHL-S-2.0); all parts to be assembled are in stock at the assembly service; Nordic development kits and Power Profiler Kit II received; assembly drawing added.
 - v0.1 simplified to one microphone (7 Dec): the VM3011 is discontinued and not fitted; footprint kept, out of BOM and placement, Gerber unchanged, verification rerun. Estimates: 24 to 28 h of continuous mono recording, about 3 days of typical use. Hardware wake-on-sound moves to v0.2.
 - Software architecture defined (25 Nov): app (desktop and mobile), notªpad server with MCP server, the user's own AI with a preset agent template, interactive artifact; a plan, not built. Front microphone moved to the MSM261DGT006 (its manufacturer confirmed the same footprint, pinout and hole; BOM and KiCad files not updated yet).
@@ -234,16 +236,16 @@ Eight phone wallpapers, all approved. The clock area is kept clear and a discree
 **In progress**
 - Testing the bench with real speech: new transcription quality, the sound threshold of firmware 0.2.0, time per hour of audio, automatic sync at 80%, audio quality, download speed, battery, speaker recognition and command errors.
 - Android: same app as a PWA on a phone, which needs the page published over https (not done yet).
-- Team decision on EasyEDA Spark 2026 (registration by 31 Dec, not done; if yes, prototypes are ordered through the programme). Buzzer outlet and front-microphone hole still to be sized; item-finding networks: Google Find Hub target, Apple to be evaluated; nothing registered or certified.
+- EasyEDA Spark 2026: registration sent (7 Dec); waiting for the OSHWLab review so the project can be submitted and coupons requested; nothing won or ordered. Buzzer outlet and front-microphone hole still to be sized; item-finding networks: Google Find Hub target, Apple to be evaluated; nothing registered or certified.
 - Consumption measurements with the Power Profiler Kit II; demo video with real footage for the contests (24 and 31 Jan 2027).
 - Sponsor search ongoing; nothing is agreed; the bill of materials may be adapted to the sponsor's stock.
 - Social posts: post 1 is out, posts 3 to 7 are ready and scheduled until 5 Dec, then two a week.
 - Sample and development-kit requests to component makers: waiting for replies. Two hardware design contests to enter (24 and 31 Jan 2027).
-- Demo video of the test bench: it will follow later, no date promised.
+- Demo video of the test bench: it will follow later, no date promised. Spark/contest video planned in two versions, uploaded after the boards arrive.
 - Parts outside the assembly service: shopping list in `acquisti/` (381620 LiPo candidate, about 110 mAh, an estimate; target contacts and single pogo pins; 0820 coin vibration motor; small epoxy kit; optional SWD probe and magnetic pogo connector), estimated 40 to 60 EUR; whole v0 about 140 to 170 EUR (estimates).
 
 **Next**
-1. Decide on Spark and, if yes, register and order prototypes through it; measure consumption; film the demo and enter the two contests.
+1. Once the OSHWLab review ends: submit the project to Spark, request the coupons and order prototypes through the programme; measure consumption; film the demo and enter the two contests.
 2. Try firmware 0.2.0 and app 0.10.0 with real speech, tune the sound threshold, measure the test bench and design how transcription, speaker recognition and commands move into the MCP server.
 3. Freeze Gerber, bill of materials and placement; buy the parts outside the assembly service (381620 battery with protection, 2.0 x 4.0 mm target contacts, motors, resin); design the two SLA half-shells at 9 mm (front-microphone port, buzzer outlet, ring bushing).
 4. Bring-up when the boards arrive: power rails, SWD, LEDs, microphone, NAND and touch; then the charging base.
@@ -276,7 +278,7 @@ Thanks to **[Nordic Semiconductor](https://www.nordicsemi.com/)** for supporting
 
 ## Project history
 Latest milestones (full timeline on the [presentation page](https://pzero.github.io/notapad/#history)):
-1. 7 Dec: project imported into EasyEDA Pro and published on OSHWLab; v0.1 now records with one microphone (the wake-on-sound part is discontinued, planned for v0.2); all parts in stock; Nordic kits received; Spark decision pending.
+1. 7 Dec: EasyEDA Spark 2026 registration sent (listing still under review, no coupons yet); project imported into EasyEDA Pro and published on OSHWLab; v0.1 now records with one microphone (the wake-on-sound part is discontinued, planned for v0.2); all parts in stock; Nordic kits received.
 2. 3 Dec: quote package for an assembly service prepared ([commit](https://github.com/PZero/notapad/commit/0f18c8f)).
 3. 25 Nov: social channels live (@notapadlabs; first post out, posts 3 to 7 scheduled to 5 Dec), subtitle "open data layer", sample requests sent, two design contests chosen; support simplified to one goal (3 to 5 prototypes, about €300); front microphone changed to the MSM261DGT006, same footprint confirmed by its manufacturer; software architecture defined (planned) with two new animated scenes on the page; Ko-fi donations opened; sponsor search ongoing, nothing agreed.
 4. 24 Nov: board v0.1 regenerated with a wake-on-sound microphone, accelerometer and buzzer (hardware prepared for item-finding networks, no compatibility claimed); verification suite rerun on it (71 tests); [test firmware 0.2.0 and app 0.10.0 published](https://github.com/PZero/notapad/commit/7bef9ee); sponsor search ongoing, nothing agreed.

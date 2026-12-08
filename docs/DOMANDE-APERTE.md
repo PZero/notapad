@@ -17,7 +17,10 @@
 ## Sponsor e finanziamenti
 - Dettagli solo nei file privati. Domanda aperta: quale produttore scegliere. Novità 3/12: Spark 2026 ora fattibile (import da KiCad e AI ammessi), Aivon quota 5 schede montate, Ebyte sponsor a rimborso.
 - Ebyte: cosa chiede l'accordo (contenuti, tempi, tetto del rimborso) e quanto costa anticipare gli E73?
-- Spark: import e pubblicazione su OSHWLab fatti il 7/12. Da decidere: iscriversi entro il 31/12 (dati personali, regole)? Chi dei due va indicato come partecipante? La pagina OSHWLab dice «any commercial use is prohibited» (testo della piattaforma), in contrasto con la CERN-OHL-S: chiedere a Bob se vale la licenza scelta.
+- Spark: iscrizione inviata il 7/12 (partecipa l'utente); licenza CERN-OHL-S confermata come ammessa, domanda al referente Spark non più necessaria.
+- Spark, passo 2: «Submit existing project» non mostra notapad_v0.1 perché è «Pending» su OSHWLab. Aspettare l'approvazione oppure chiedere al referente Spark come collegare un progetto in revisione (bozza da preparare)?
+- Spark, scadenza: il 31/12 è la «Submission Deadline». Vale per l'iscrizione o per il progetto finito? E il video e le foto (passo 4) quando vanno caricati?
+- Spark, coupon: l'avviso «niente coupon dopo l'approvazione del progetto» riguarda l'approvazione Spark o la pubblicazione OSHWLab?
 - Il disco di pasta attorno al foro di MK2 manca nei Gerber EasyEDA (KiCad lo ha): irrilevante finché MK2 non è montato.
 - Controllo della posta: verificare il primo giro con le nuove regole delle bozze e con la casella del progetto.
 - Omi (concorrente): la capacità di memoria del modello consumer non è confermata da fonti ufficiali; controllare prima di scrivere confronti pubblici.

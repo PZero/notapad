@@ -1,5 +1,11 @@
 # Changelog
 
+## 08/12/2026 (EasyEDA Spark registration)
+- docs: EasyEDA Spark 2026 registration sent on 7 Dec; the OSHWLab listing is still under review; no coupon requested (the step needs a published project); nothing spent.
+- docs: licence unchanged (CERN-OHL-S-2.0, allowed by the programme's agreement).
+- docs: demo video planned in two versions, to be uploaded after the boards arrive; Nordic logo stays commented out until written permission.
+- repo: `docs/STATO.md`, `docs/DECISIONI.md`, `docs/DOMANDE-APERTE.md`, `pagina/index.html` and `README.md` updated for the 7 Dec work.
+
 ## 07/12/2026 (OSHWLab publication, MK2 not fitted, export refresh)
 - electronics: MK2 (Vesper VM3011 wake-up microphone) is out of production and is not fitted in v0.1 (DNP); wake-up hardware moves to v0.2. Gerber, BOM and placement files regenerated without MK2; `jlc/notapad_v0.1_BOM_JLC.csv` updated.
 - electronics: all components of the v0.1 BOM are in stock at JLCPCB, E73 included.
